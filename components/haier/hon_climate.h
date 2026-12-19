@@ -89,14 +89,16 @@ class HonClimate final : public HaierClimateBase {
 #ifdef USE_BINARY_SENSOR
  public:
   enum class SubBinarySensorType {
-    OUTDOOR_FAN_STATUS = 0,
+    ALARM_ACTIVE = 0,
+    // From here on, the entities need the big data frame
+    OUTDOOR_FAN_STATUS,
     DEFROST_STATUS,
     COMPRESSOR_STATUS,
     INDOOR_FAN_STATUS,
     FOUR_WAY_VALVE_STATUS,
     INDOOR_ELECTRIC_HEATING_STATUS,
-    ALARM_ACTIVE,
     SUB_BINARY_SENSOR_TYPE_COUNT,
+    BIG_DATA_FRAME_SUB_BINARY_SENSORS = OUTDOOR_FAN_STATUS,
   };
   void set_sub_binary_sensor(SubBinarySensorType type, binary_sensor::BinarySensor *sens);
 
@@ -120,13 +122,9 @@ class HonClimate final : public HaierClimateBase {
   text_sensor::TextSensor *sub_text_sensors_[(size_t) SubTextSensorType::SUB_TEXT_SENSOR_TYPE_COUNT]{nullptr};
 #endif
 #ifdef USE_SWITCH
- public:
-  void set_beeper_switch(switch_::Switch *sw);
-  void set_quiet_mode_switch(switch_::Switch *sw);
-
- protected:
-  switch_::Switch *beeper_switch_{nullptr};
-  switch_::Switch *quiet_mode_switch_{nullptr};
+  // initialization() publishes their state once the saved settings are restored
+  SUB_SWITCH(beeper)
+  SUB_SWITCH(quiet_mode)
 #endif
 #ifdef USE_SELECT
  public:
@@ -201,8 +199,12 @@ class HonClimate final : public HaierClimateBase {
   void publish_alarm_entities_();
   bool update_hvac_action_(const hon_protocol::HaierPacketBigData *bd_packet);
   void fill_control_messages_queue_();
-  void set_quiet_mode_state_from_preset_(bool state);
+  // Applies an ECO preset request to quiet mode when ECO is supported; returns the quiet mode to send
+  bool update_quiet_mode_from_preset_(const optional<climate::ClimatePreset> &preset, bool quiet_mode);
   void clear_control_messages_queue_();
+  void clear_quiet_mode_pending_() {
+    this->quiet_mode_state_ = (SwitchState) ((uint8_t) this->quiet_mode_state_ & 0b01);
+  }
 
   static constexpr size_t HARDWARE_INFO_STR_SIZE = 9;
   struct HardwareInfo {

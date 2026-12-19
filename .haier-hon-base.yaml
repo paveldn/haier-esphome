@@ -38,6 +38,8 @@ packages:
   indoor_fan_status_binary_sensor: !include configs/binary_sensor/indoor_fan_status.yaml
   four_way_valve_status_binary_sensor: !include configs/binary_sensor/four_way_valve_status.yaml
   indoor_electric_heating_status_binary_sensor: !include configs/binary_sensor/indoor_electric_heating_status.yaml
+  alarm_active_binary_sensor: !include configs/binary_sensor/alarm_active.yaml
   # Diagnostic text sensors
   appliance_name_text_sensor: !include configs/text_sensor/appliance_name.yaml
   protocol_version_text_sensor: !include configs/text_sensor/protocol_version.yaml
+  active_alarms_text_sensor: !include configs/text_sensor/active_alarms.yaml

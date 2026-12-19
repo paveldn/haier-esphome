@@ -1,9 +1,14 @@
 import esphome.codegen as cg
 from esphome.components import binary_sensor
 import esphome.config_validation as cv
-from esphome.const import ENTITY_CATEGORY_DIAGNOSTIC, ICON_FAN, ICON_RADIATOR
+from esphome.const import (
+    DEVICE_CLASS_PROBLEM,
+    ENTITY_CATEGORY_DIAGNOSTIC,
+    ICON_FAN,
+    ICON_RADIATOR,
+)
 
-from .climate import CONF_HAIER_ID, HonClimate
+from .climate import CONF_HAIER_ID, ICON_ALARM, HonClimate
 
 CODEOWNERS = ["@paveldn"]
 BinarySensorTypeEnum = HonClimate.enum("SubBinarySensorType", True)
@@ -21,7 +26,6 @@ CONF_ALARM_ACTIVE = "alarm_active"
 ICON_SNOWFLAKE_THERMOMETER = "mdi:snowflake-thermometer"
 ICON_HVAC = "mdi:hvac"
 ICON_VALVE = "mdi:valve"
-ICON_ALARM = "mdi:alarm-light"
 
 SENSOR_TYPES = {
     CONF_OUTDOOR_FAN_STATUS: binary_sensor.binary_sensor_schema(
@@ -50,7 +54,7 @@ SENSOR_TYPES = {
     ),
     CONF_ALARM_ACTIVE: binary_sensor.binary_sensor_schema(
         icon=ICON_ALARM,
-        device_class="problem",
+        device_class=DEVICE_CLASS_PROBLEM,
         entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
     ),
 }

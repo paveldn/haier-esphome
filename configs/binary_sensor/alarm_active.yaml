@@ -1,0 +1,5 @@
+binary_sensor:
+  - platform: haier
+    haier_id: ${device_id}
+    alarm_active:
+      name: ${device_name} Alarm Active

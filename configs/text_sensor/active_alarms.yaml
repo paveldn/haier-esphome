@@ -1,0 +1,5 @@
+text_sensor:
+  - platform: haier
+    haier_id: ${device_id}
+    active_alarms_text:
+      name: ${device_name} Active Alarms

@@ -70,6 +70,7 @@ HonClimate = haier_ns.class_("HonClimate", HaierClimateBase)
 Smartair2Climate = haier_ns.class_("Smartair2Climate", HaierClimateBase)
 
 CONF_HAIER_ID = "haier_id"
+ICON_ALARM = "mdi:alarm-light"
 
 AirflowVerticalDirection = hon_protocol_ns.enum("VerticalSwingMode", True)
 AIRFLOW_VERTICAL_DIRECTION_OPTIONS = AirflowVerticalDirection.options(
@@ -362,40 +363,39 @@ _CALLBACK_AUTOMATIONS = (
 
 async def to_code(config):
     cg.add(haier_ns.init_haier_protocol_logging())
-    var = await climate.new_climate(config)
-    await cg.register_component(var, config)
-    await uart.register_uart_device(var, config)
+    var = await uart.new_uart_component(config)
+    await climate.register_climate(var, config, preferences=False)
 
     cg.add(var.set_send_wifi(config[CONF_WIFI_SIGNAL]))
     cg.add_optional(var.set_control_method, config.get(CONF_CONTROL_METHOD))
-    cg.add_optional(var.set_hvac_action, config.get(CONF_HVAC_ACTION))
+    if config.get(CONF_HVAC_ACTION):
+        cg.add(var.set_hvac_action(True))
     cg.add_optional(var.set_beeper_state, config.get(CONF_BEEPER))
     cg.add_optional(var.set_display_state, config.get(CONF_DISPLAY))
     cg.add_optional(var.set_supported_modes, config.get(CONF_SUPPORTED_MODES))
-    if CONF_SUPPORTED_SWING_MODES in config:
-        cg.add(var.set_supported_swing_modes(config[CONF_SUPPORTED_SWING_MODES]))
+    cg.add_optional(
+        var.set_supported_swing_modes, config.get(CONF_SUPPORTED_SWING_MODES)
+    )
     cg.add_optional(var.set_supported_presets, config.get(CONF_SUPPORTED_PRESETS))
     cg.add_optional(var.set_answer_timeout, config.get(CONF_ANSWER_TIMEOUT))
-    if CONF_ALTERNATIVE_SWING_CONTROL in config:
-        cg.add(
-            var.set_alternative_swing_control(config[CONF_ALTERNATIVE_SWING_CONTROL])
-        )
-    if CONF_CONTROL_PACKET_SIZE in config:
+    cg.add_optional(
+        var.set_alternative_swing_control, config.get(CONF_ALTERNATIVE_SWING_CONTROL)
+    )
+    if (control_packet_size := config.get(CONF_CONTROL_PACKET_SIZE)) is not None:
         cg.add(
             var.set_extra_control_packet_bytes_size(
-                config[CONF_CONTROL_PACKET_SIZE] - PROTOCOL_CONTROL_PACKET_SIZE
+                control_packet_size - PROTOCOL_CONTROL_PACKET_SIZE
             )
         )
-    if CONF_SENSORS_PACKET_SIZE in config:
+    if (sensors_packet_size := config.get(CONF_SENSORS_PACKET_SIZE)) is not None:
         cg.add(
             var.set_extra_sensors_packet_bytes_size(
-                config[CONF_SENSORS_PACKET_SIZE] - PROTOCOL_MIN_SENSORS_PACKET_SIZE
+                sensors_packet_size - PROTOCOL_MIN_SENSORS_PACKET_SIZE
             )
         )
-    if CONF_STATUS_MESSAGE_HEADER_SIZE in config:
-        cg.add(
-            var.set_status_message_header_size(config[CONF_STATUS_MESSAGE_HEADER_SIZE])
-        )
+    cg.add_optional(
+        var.set_status_message_header_size, config.get(CONF_STATUS_MESSAGE_HEADER_SIZE)
+    )
     await automation.build_callback_automations(var, config, _CALLBACK_AUTOMATIONS)
     # https://github.com/paveldn/HaierProtocol
     cg.add_library("pavlodn/HaierProtocol", "0.9.32")
